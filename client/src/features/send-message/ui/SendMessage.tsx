@@ -1,10 +1,20 @@
+/**
+ * SEND MESSAGE - Компонент для отправки сообщений
+ * 
+ * КОМПОНЕНТЫ:
+ * - Текстовое поле для ввода сообщения
+ * - Кнопка отправки
+ * - Индикатор статуса соединения
+ */
+
+import type { ChangeEvent, KeyboardEvent } from "react";
 import type { WsStatus } from "../../../shared/api/websocket/useWebSocket";
 
 interface SendMessageProps {
   status: WsStatus;
   inputText: string;
   setInputText: (text: string) => void;
-  handleKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+  handleKeyDown: (e: KeyboardEvent<HTMLInputElement>) => void;
   handleSend: () => void;
 }
 
@@ -15,48 +25,45 @@ export const SendMessage = ({
   handleKeyDown,
   handleSend,
 }: SendMessageProps) => {
+  const isConnected = status === "OPEN";
+
   return (
-    <footer className="px-4 py-4 border-t border-zinc-800 bg-zinc-900">
-      <div className="flex items-center gap-3 max-w-3xl mx-auto">
+    <footer className="border-t border-zinc-800 bg-zinc-900 p-4">
+      <div className="flex gap-2 items-center">
+        {/* ИНДИКАТОР СТАТУСА */}
+        <div
+          className={`w-2 h-2 rounded-full flex-shrink-0 ${
+            isConnected ? "bg-green-500" : "bg-red-500"
+          }`}
+          title={`WebSocket: ${status}`}
+        />
+
+        {/* ПОЛЕ ВВОДА */}
         <input
+          type="text"
           value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
+          onChange={(e: ChangeEvent<HTMLInputElement>) =>
+            setInputText(e.target.value)
+          }
           onKeyDown={handleKeyDown}
           placeholder={
-            status === "OPEN" ? "Написать сообщение..." : "Нет соединения..."
+            isConnected
+              ? "Напиши сообщение..."
+              : "Отключено от сервера"
           }
-          disabled={status !== "OPEN"}
-          className="
-              flex-1 bg-zinc-800 text-zinc-100 placeholder-zinc-500
-              rounded-xl px-4 py-2.5 text-sm outline-none
-              border border-zinc-700 focus:border-indigo-500
-              transition-colors duration-150
-              disabled:opacity-40 disabled:cursor-not-allowed
-            "
+          disabled={!isConnected}
+          className="flex-1 bg-zinc-800 text-zinc-100 px-4 py-2 rounded-lg border border-zinc-700 focus:outline-none focus:border-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
         />
+
+        {/* КНОПКА ОТПРАВКИ */}
         <button
           onClick={handleSend}
-          disabled={status !== "OPEN" || !inputText.trim()}
-          className="
-              w-10 h-10 rounded-xl bg-indigo-600 hover:bg-indigo-500
-              flex items-center justify-center shrink-0
-              transition-colors duration-150
-              disabled:opacity-40 disabled:cursor-not-allowed
-            "
+          disabled={!isConnected || !inputText.trim()}
+          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
         >
-          {/* Иконка отправки */}
-          <svg
-            className="w-4 h-4 text-white translate-x-px"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
-            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-          </svg>
+          Отправить
         </button>
       </div>
-      <p className="text-center text-[11px] text-zinc-600 mt-2">
-        Enter — отправить
-      </p>
     </footer>
   );
 };
